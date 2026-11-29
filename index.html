@@ -330,11 +330,12 @@ function startBouquet(){
   const cv=document.getElementById('flowers'),ctx=cv.getContext('2d'),box=document.getElementById('bouquet');
   const N=P.length,X=new Float32Array(N),Y=new Float32Array(N),Z=new Float32Array(N),THR=new Float32Array(N);
   P.forEach((p,i)=>{X[i]=p.x;Y[i]=p.y;Z[i]=p.z;THR[i]=((p.y+1.8)/3.4)*.55+Math.random()*.45}); // растёт снизу вверх
-  let W,H,dpr,f,cw,ch,cols,rows,zb,idx;
+  let W,H,dpr,f,cw,ch,cols,rows,zb,idx,unit;
   function size(){
-    dpr=Math.min(devicePixelRatio||1,2);W=box.clientWidth;H=box.clientHeight;if(!W||!H)return;
+    dpr=Math.min(devicePixelRatio||1,3);W=box.clientWidth;H=box.clientHeight;if(!W||!H)return;
     cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
-    f=Math.max(8,Math.round(H/58));cw=f*.62;ch=f*1.02;cols=Math.ceil(W/cw);rows=Math.ceil(H/ch);
+    unit=Math.min(H/3.5,W/3.7)*(W<700?1:.88);   // на телефоне букет занимает почти всю ширину
+    f=Math.max(5.5,unit*.069);cw=f*.62;ch=f*1.02;cols=Math.ceil(W/cw);rows=Math.ceil(H/ch); /* размер символа пропорционален букету */
     zb=new Float32Array(cols*rows);idx=new Int32Array(cols*rows);
     ctx.font=`bold ${f}px "Courier New",monospace`;ctx.textBaseline='top';
   }
@@ -344,7 +345,7 @@ function startBouquet(){
     if(W&&H&&bouquetT0!==null){
       const k0=Math.min(1,(now-bouquetT0)/4500),prog=k0*k0*(3-2*k0)*1.0;
       const ang=now/1000*0.75,ca=Math.cos(ang),sa=Math.sin(ang);
-      const unit=Math.min(H/3.5,W/3.7)*.88,cx0=W/2,cy0=H/2,ym=-.2;
+      const cx0=W/2,cy0=H/2,ym=-.2;
       zb.fill(1e9);idx.fill(-1);
       for(let i=0;i<N;i++){
         if(THR[i]>prog)continue;
